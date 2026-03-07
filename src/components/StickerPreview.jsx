@@ -28,66 +28,69 @@ export default function StickerPreview({ config }) {
   const scheme = COLOR_SCHEMES[config.colorScheme] || COLOR_SCHEMES.white
   const wifiString = buildWifiString(config)
   const { w, h } = SIZE_PX[config.size]
-  const qrSize = Math.round(w * 0.65)
+  const qrSize = Math.round(Math.min(w * 0.62, h * 0.46))
 
   const ssidDisplay = config.ssid || 'Your Network'
   const passwordDisplay = config.encryption === 'nopass'
     ? 'Open network'
     : (config.password || '••••••••••••')
 
+  const isA6 = config.size === 'A6'
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold text-slate-800">Live preview</h2>
         <span className="text-xs bg-slate-100 text-slate-500 px-2 py-1 rounded-full">
-          {config.size} · {config.size === 'A7' ? '74×105mm' : '105×148mm'}
+          {config.size} · {isA6 ? '105×148mm' : '74×105mm'}
         </span>
       </div>
 
       {/* Preview card */}
       <div className="flex justify-center">
         <div
-          className="relative rounded-2xl overflow-hidden shadow-2xl"
           style={{
             width: w,
             height: h,
             background: scheme.bg,
+            borderRadius: 16,
+            overflow: 'hidden',
+            boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
             fontFamily: 'Inter, system-ui, sans-serif',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '14px 12px 12px',
+            boxSizing: 'border-box',
           }}
         >
-          {/* Top strip */}
-          <div
-            className="absolute top-0 left-0 right-0 flex flex-col items-center pt-4 pb-2 px-3"
-          >
-            {/* Business name or WiFi icon header */}
-            {config.businessName ? (
+          {/* Header */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, flexShrink: 0 }}>
+            {config.businessName && (
               <div
-                className="text-center font-bold leading-tight"
                 style={{
                   color: scheme.accent,
-                  fontSize: config.size === 'A6' ? 13 : 11,
+                  fontSize: isA6 ? 13 : 11,
+                  fontWeight: 700,
+                  lineHeight: 1.2,
                   maxWidth: w - 24,
                   overflow: 'hidden',
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
+                  textAlign: 'center',
                 }}
               >
                 {config.businessName}
               </div>
-            ) : null}
+            )}
 
-            <WifiIcon
-              size={config.size === 'A6' ? 28 : 22}
-              color={scheme.accent}
-              style={{ marginTop: config.businessName ? 4 : 0 }}
-            />
+            <WifiIcon size={isA6 ? 26 : 20} color={scheme.accent} />
 
             <div
-              className="font-semibold mt-1 text-center"
               style={{
                 color: scheme.fg,
                 opacity: 0.7,
-                fontSize: config.size === 'A6' ? 9 : 7.5,
+                fontSize: isA6 ? 8.5 : 7,
+                fontWeight: 600,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
               }}
@@ -96,18 +99,24 @@ export default function StickerPreview({ config }) {
             </div>
           </div>
 
-          {/* QR code centered */}
+          {/* QR code — fills remaining vertical space */}
           <div
-            className="absolute flex items-center justify-center"
             style={{
-              top: config.businessName ? (config.size === 'A6' ? 72 : 62) : (config.size === 'A6' ? 58 : 50),
-              left: 0,
-              right: 0,
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '6px 0',
             }}
           >
             <div
-              className="rounded-xl overflow-hidden p-2"
-              style={{ background: '#ffffff' }}
+              style={{
+                background: '#ffffff',
+                borderRadius: 10,
+                padding: 8,
+                flexShrink: 0,
+                lineHeight: 0,
+              }}
             >
               <QRCodeSVG
                 value={wifiString}
@@ -120,15 +129,8 @@ export default function StickerPreview({ config }) {
             </div>
           </div>
 
-          {/* Bottom info */}
-          <div
-            className="absolute bottom-0 left-0 right-0 px-4 pb-4"
-            style={{
-              top: config.businessName
-                ? (config.size === 'A6' ? 72 : 62) + qrSize + 20
-                : (config.size === 'A6' ? 58 : 50) + qrSize + 16,
-            }}
-          >
+          {/* Footer */}
+          <div style={{ flexShrink: 0 }}>
             <Divider color={scheme.fg} />
             <InfoRow
               label="Network"
@@ -147,8 +149,12 @@ export default function StickerPreview({ config }) {
             )}
             {config.encryption === 'nopass' && (
               <div
-                className="text-center mt-1"
-                style={{ color: scheme.accent, fontSize: config.size === 'A6' ? 9 : 7.5 }}
+                style={{
+                  color: scheme.accent,
+                  fontSize: isA6 ? 8.5 : 7,
+                  textAlign: 'center',
+                  marginTop: 4,
+                }}
               >
                 Open network · no password needed
               </div>
@@ -171,11 +177,11 @@ export default function StickerPreview({ config }) {
 }
 
 function InfoRow({ label, value, scheme, size, isPassword }) {
-  const fontSize = size === 'A6' ? 9 : 7.5
-  const valueFontSize = size === 'A6' ? 11 : 9
+  const fontSize = size === 'A6' ? 8.5 : 7
+  const valueFontSize = size === 'A6' ? 10.5 : 8.5
 
   return (
-    <div className="mt-2">
+    <div style={{ marginTop: 5 }}>
       <div style={{ color: scheme.fg, opacity: 0.5, fontSize, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
         {label}
       </div>
@@ -199,18 +205,17 @@ function InfoRow({ label, value, scheme, size, isPassword }) {
 
 function Divider({ color }) {
   return (
-    <div style={{ height: 1, background: color, opacity: 0.15, marginBottom: 4 }} />
+    <div style={{ height: 1, background: color, opacity: 0.15, marginBottom: 3 }} />
   )
 }
 
-function WifiIcon({ size, color, style }) {
+function WifiIcon({ size, color }) {
   return (
     <svg
       width={size}
       height={size * 0.75}
       viewBox="0 0 24 18"
       fill="none"
-      style={style}
     >
       <path
         d="M12 13.5C12.8284 13.5 13.5 14.1716 13.5 15C13.5 15.8284 12.8284 16.5 12 16.5C11.1716 16.5 10.5 15.8284 10.5 15C10.5 14.1716 11.1716 13.5 12 13.5Z"
