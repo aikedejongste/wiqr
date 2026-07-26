@@ -1,1 +1,1 @@
-# wiqr
+# WiFi QR Codes
