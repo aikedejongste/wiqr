@@ -1,28 +1,18 @@
 import { useState } from 'react'
 import Configurator from './components/Configurator.jsx'
 import StickerPreview from './components/StickerPreview.jsx'
+import ActionBar from './components/ActionBar.jsx'
 
 const DEFAULT_CONFIG = {
   ssid: '',
   password: '',
   encryption: 'WPA2',
-  size: 'A7',
-  quantity: 1,
-  finish: 'matte',
-  adhesive: 'permanent',
   colorScheme: 'white',
   businessName: '',
 }
 
-const PRICES = {
-  A7: { 1: 4.99, 2: 7.99, 4: 12.99, 8: 19.99 },
-  A6: { 1: 6.99, 2: 10.99, 4: 17.99, 8: 27.99 },
-}
-
 export default function App() {
   const [config, setConfig] = useState(DEFAULT_CONFIG)
-
-  const price = PRICES[config.size][config.quantity]
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -33,27 +23,32 @@ export default function App() {
             <WifiLogo className="w-8 h-8 text-blue-600" />
             <span className="text-xl font-bold text-slate-900 tracking-tight">wiqr</span>
           </div>
-          <span className="text-sm text-slate-500">WiFi QR stickers, delivered</span>
+          <span className="text-sm text-slate-500">Print-ready WiFi QR stickers</span>
         </div>
       </header>
 
       {/* Main */}
       <main className="max-w-6xl mx-auto px-6 py-10">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">Create your WiFi sticker</h1>
+          <h1 className="text-3xl font-bold text-slate-900">Create your WiFi stickers</h1>
           <p className="text-slate-500 mt-1">
-            Guests scan once — no more reading out passwords. Waterproof, durable, ships in 3–7 days.
+            Guests scan once — no more reading out passwords. Print at home: one A4 sheet, four A6 stickers.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           {/* Left: configurator */}
-          <Configurator config={config} setConfig={setConfig} price={price} />
+          <Configurator config={config} setConfig={setConfig} />
 
           {/* Right: live preview */}
           <div className="lg:sticky lg:top-8">
             <StickerPreview config={config} />
           </div>
+        </div>
+
+        {/* Bottom actions */}
+        <div className="mt-8">
+          <ActionBar config={config} />
         </div>
       </main>
     </div>
