@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -32,6 +33,20 @@ func (l Local) Save(name string, data []byte) (string, error) {
 	return l.BaseURL + "/" + name, nil
 }
 
+// NormalizeEndpoint makes a pasted endpoint safe to use as a bare hostname:
+// it strips an accidental scheme prefix (including the mangled "https//"
+// some copy-pastes produce) and any trailing slash.
+func NormalizeEndpoint(endpoint string) string {
+	e := strings.TrimSpace(endpoint)
+	for _, prefix := range []string{"https://", "http://", "https//", "http//"} {
+		if strings.HasPrefix(e, prefix) {
+			e = e[len(prefix):]
+			break
+		}
+	}
+	return strings.TrimSuffix(e, "/")
+}
+
 // Bunny uploads to Bunny.net Storage via HTTP PUT; the public URL is served
 // by the Pull Zone connected to the storage zone.
 type Bunny struct {
@@ -47,7 +62,7 @@ func (b Bunny) Save(name string, data []byte) (string, error) {
 	if client == nil {
 		client = &http.Client{Timeout: 30 * time.Second}
 	}
-	url := fmt.Sprintf("https://%s/%s/%s", b.Endpoint, b.Zone, name)
+	url := fmt.Sprintf("https://%s/%s/%s", NormalizeEndpoint(b.Endpoint), b.Zone, name)
 	req, err := http.NewRequest(http.MethodPut, url, bytes.NewReader(data))
 	if err != nil {
 		return "", err
