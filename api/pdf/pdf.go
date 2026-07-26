@@ -115,8 +115,8 @@ func drawSticker(doc *fpdf.Fpdf, x, y float64, req Request, s Scheme, modules []
 	}
 
 	// WiFi icon (concentric arcs + dot)
-	drawWifiIcon(doc, x+cellW/2, cy+9.5, s.Accent)
-	cy += 13
+	drawWifiIcon(doc, x+cellW/2, cy+11.5, s.Accent)
+	cy += 15
 
 	// "Scan to connect"
 	doc.SetFont("Helvetica", "B", 8)
@@ -135,8 +135,8 @@ func drawSticker(doc *fpdf.Fpdf, x, y float64, req Request, s Scheme, modules []
 	// QR block: white box (quiet zone is part of the module bitmap), centered
 	// in the space between header and footer.
 	qrBox := footerTop - cy - 4
-	if qrBox > 73 {
-		qrBox = 73
+	if qrBox > 64 {
+		qrBox = 64
 	}
 	qx := x + (cellW-qrBox)/2
 	qy := cy + (footerTop-cy-qrBox)/2
@@ -190,14 +190,14 @@ func drawInfoRow(doc *fpdf.Fpdf, tr func(string) string, x, fy, contentW float64
 
 func drawWifiIcon(doc *fpdf.Fpdf, cx, cy float64, c RGB) {
 	setDraw(doc, c)
-	doc.SetLineWidth(1.3)
+	doc.SetLineWidth(1.6)
 	doc.SetLineCapStyle("round")
-	for _, r := range []float64{3.4, 6.0, 8.6} {
+	for _, r := range []float64{4.2, 7.2, 10.2} {
 		doc.Arc(cx, cy, r, r, 0, 45, 135, "D")
 	}
 	doc.SetLineCapStyle("")
 	setFill(doc, c)
-	doc.Circle(cx, cy, 1.1, "F")
+	doc.Circle(cx, cy, 1.4, "F")
 }
 
 // drawCropMark is a port of drawCutMark from the old src/utils/generatePdf.js.
