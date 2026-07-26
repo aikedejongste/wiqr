@@ -21,7 +21,7 @@ export default function App() {
         <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <WifiLogo className="w-8 h-8 text-blue-600" />
-            <span className="text-xl font-bold text-slate-900 tracking-tight">wiqr</span>
+            <span className="text-xl font-bold text-slate-900 tracking-tight">wifi qr codes</span>
           </div>
           <span className="text-sm text-slate-500">Print-ready WiFi QR stickers</span>
         </div>
